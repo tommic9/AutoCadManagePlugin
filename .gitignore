@@ -1,0 +1,38 @@
+﻿# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+
+# .NET / MSBuild
+**/bin/
+**/obj/
+build/
+*.pdb
+*.cache
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# AutoCAD generated / temp
+*.bak
+*.sv$
+*.dwl
+*.dwl2
+*.tmp
+*__HC_BACKUP__*.dwg
+*__HC_CleanApply__*.json
+*__HC_CleanPlan.json
+*__HC_CleanVerify__*.txt
+*__LayerObject_Audit__*.txt
+FromPluginAutoCad/
+
+# Local screenshots / notes
+*.png
+!AutoCADManagerPlugin/Icons/*.png
