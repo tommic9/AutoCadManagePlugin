@@ -33,6 +33,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             CleanPlan plan;
 
@@ -89,6 +93,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             if (!EnsureSavedDrawing(ed, db))
             {
@@ -135,6 +143,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             if (!EnsureSavedDrawing(ed, db))
             {
@@ -185,6 +197,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             if (!EnsureSavedDrawing(ed, db))
             {
@@ -236,6 +252,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             PlanStats stats;
             using (doc.LockDocument())

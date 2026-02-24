@@ -28,6 +28,11 @@ namespace AutoCADCleanerPlugin
                 return;
             }
 
+            if (!HcExtension.EnsurePluginEnabled(doc.Editor))
+            {
+                return;
+            }
+
             Database db = doc.Database;
             string reportPath;
             int layerCount;

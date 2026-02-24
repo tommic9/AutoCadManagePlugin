@@ -14,6 +14,8 @@ dotnet build .\AutoCADManagerPlugin\AutoCADCleanerPlugin.csproj -c Release
 2. Załaduj DLL z `AutoCADManagerPlugin\bin\Release\net8.0-windows\AutoCADCleanerPlugin.dll`
 3. (opcjonalnie) `HC_RIBBON_REFRESH`
 
+Przy starcie sesji plugin pyta: `Wczytac AutoCAD Cleaner dla tej sesji? [Tak/Nie]`.
+
 ## Komendy
 
 - `AUDIT_ACAD_REPORT`

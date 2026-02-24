@@ -26,6 +26,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             var filter = new SelectionFilter(new[]
             {
@@ -76,6 +80,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             var filter = new SelectionFilter(new[]
             {
@@ -126,6 +134,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             var filter = new SelectionFilter(new[]
             {
@@ -185,6 +197,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             var filter = new SelectionFilter(new[]
             {
@@ -243,6 +259,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             PromptStringOptions pso = new PromptStringOptions("\nPodaj prefiks dla nowej warstwy: ")
             {
@@ -303,6 +323,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             PromptSelectionResult psr = ed.GetSelection();
             if (psr.Status != PromptStatus.OK)
@@ -366,6 +390,10 @@ namespace AutoCADCleanerPlugin
 
             Editor ed = doc.Editor;
             Database db = doc.Database;
+            if (!HcExtension.EnsurePluginEnabled(ed))
+            {
+                return;
+            }
 
             PromptStringOptions phrasePrompt = new PromptStringOptions("\nPodaj fraze do usuniecia z nazw warstw: ")
             {

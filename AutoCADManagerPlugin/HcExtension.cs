@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Runtime;
 using Autodesk.Windows;
 
@@ -20,13 +21,16 @@ namespace AutoCADCleanerPlugin
         private static readonly Dictionary<string, string> ButtonCommands = new(StringComparer.OrdinalIgnoreCase);
         private static readonly ICommand RibbonCommandHandler = new SendCommandHandler();
         private static bool _ribbonBuilt;
-        private static bool _idleSubscribed;
+        private static bool _ribbonIdleSubscribed;
+        private static bool _startupPromptSubscribed;
+        private static bool _sessionDecisionTaken;
+        private static bool _sessionEnabled = true;
 
         public void Initialize()
         {
             try
             {
-                EnsureRibbon(force: false);
+                EnsureSessionPromptOnStartup();
             }
             catch
             {
@@ -36,23 +40,121 @@ namespace AutoCADCleanerPlugin
 
         public void Terminate()
         {
-            if (_idleSubscribed)
+            if (_ribbonIdleSubscribed)
             {
-                Application.Idle -= OnApplicationIdle;
-                _idleSubscribed = false;
+                Application.Idle -= OnRibbonIdle;
+                _ribbonIdleSubscribed = false;
+            }
+
+            if (_startupPromptSubscribed)
+            {
+                Application.Idle -= OnStartupPromptIdle;
+                _startupPromptSubscribed = false;
             }
         }
 
         [CommandMethod("HC_RIBBON_REFRESH")]
         public void RefreshRibbon()
         {
-            EnsureRibbon(force: true);
             Document? doc = Application.DocumentManager.MdiActiveDocument;
-            doc?.Editor.WriteMessage("\n[HC] Ribbon refresh requested.");
+            Editor? ed = doc?.Editor;
+            if (!EnsurePluginEnabled(ed))
+            {
+                ed?.WriteMessage("\n[HC] Modul wylaczony dla tej sesji.");
+                return;
+            }
+
+            EnsureRibbon(force: true);
+            ed?.WriteMessage("\n[HC] Ribbon refresh requested.");
+        }
+
+        public static bool EnsurePluginEnabled(Editor? ed)
+        {
+            if (_sessionDecisionTaken)
+            {
+                if (!_sessionEnabled)
+                {
+                    ed?.WriteMessage("\n[HC] Modul AutoCAD Cleaner jest wylaczony dla tej sesji.");
+                }
+                return _sessionEnabled;
+            }
+
+            if (ed == null)
+            {
+                Document? doc = Application.DocumentManager.MdiActiveDocument;
+                ed = doc?.Editor;
+                if (ed == null)
+                {
+                    return false;
+                }
+            }
+
+            PromptKeywordOptions pko = new PromptKeywordOptions(
+                "\n[HC] Wczytac AutoCAD Cleaner dla tej sesji? [Tak/Nie] <Tak>:",
+                "Tak Nie")
+            {
+                AllowNone = true
+            };
+
+            PromptResult pr = ed.GetKeywords(pko);
+            bool enabled = pr.Status != Autodesk.AutoCAD.EditorInput.PromptStatus.OK ||
+                           string.Equals(pr.StringResult, "Tak", StringComparison.OrdinalIgnoreCase);
+
+            _sessionDecisionTaken = true;
+            _sessionEnabled = enabled;
+
+            if (_startupPromptSubscribed)
+            {
+                Application.Idle -= OnStartupPromptIdle;
+                _startupPromptSubscribed = false;
+            }
+
+            if (!_sessionEnabled)
+            {
+                RemoveRibbonTab();
+                _ribbonBuilt = false;
+                ed.WriteMessage("\n[HC] Modul AutoCAD Cleaner: WYLACZONY dla tej sesji.");
+                return false;
+            }
+
+            ed.WriteMessage("\n[HC] Modul AutoCAD Cleaner: WLACZONY.");
+            return true;
+        }
+
+        private static void EnsureSessionPromptOnStartup()
+        {
+            if (_sessionDecisionTaken || _startupPromptSubscribed)
+            {
+                return;
+            }
+
+            Application.Idle += OnStartupPromptIdle;
+            _startupPromptSubscribed = true;
+        }
+
+        private static void OnStartupPromptIdle(object? sender, EventArgs e)
+        {
+            Document? doc = Application.DocumentManager.MdiActiveDocument;
+            if (doc == null)
+            {
+                return;
+            }
+
+            if (!EnsurePluginEnabled(doc.Editor))
+            {
+                return;
+            }
+
+            EnsureRibbon(force: false);
         }
 
         private static void EnsureRibbon(bool force)
         {
+            if (!_sessionDecisionTaken || !_sessionEnabled)
+            {
+                return;
+            }
+
             if (!force && _ribbonBuilt)
             {
                 return;
@@ -61,25 +163,41 @@ namespace AutoCADCleanerPlugin
             if (BuildRibbon())
             {
                 _ribbonBuilt = true;
-                if (_idleSubscribed)
+                if (_ribbonIdleSubscribed)
                 {
-                    Application.Idle -= OnApplicationIdle;
-                    _idleSubscribed = false;
+                    Application.Idle -= OnRibbonIdle;
+                    _ribbonIdleSubscribed = false;
                 }
 
                 return;
             }
 
-            if (!_idleSubscribed)
+            if (!_ribbonIdleSubscribed)
             {
-                Application.Idle += OnApplicationIdle;
-                _idleSubscribed = true;
+                Application.Idle += OnRibbonIdle;
+                _ribbonIdleSubscribed = true;
             }
         }
 
-        private static void OnApplicationIdle(object? sender, EventArgs e)
+        private static void OnRibbonIdle(object? sender, EventArgs e)
         {
             EnsureRibbon(force: false);
+        }
+
+        private static void RemoveRibbonTab()
+        {
+            RibbonControl? ribbon = ComponentManager.Ribbon;
+            if (ribbon == null)
+            {
+                return;
+            }
+
+            const string tabId = "HC_TOOLS_TAB";
+            RibbonTab? existing = ribbon.Tabs.FirstOrDefault(t => string.Equals(t.Id, tabId, StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
+            {
+                ribbon.Tabs.Remove(existing);
+            }
         }
 
         private static bool BuildRibbon()
